@@ -14,6 +14,7 @@ Usage:
   claude-resume resume [n]        list snapshots and restore one (n = newest..oldest, 1 = newest)
   claude-resume install-agent [d] run checkin on a launchd timer every d (default 15m)
   claude-resume uninstall-agent   remove the launchd timer
+  claude-resume next-target       pop the next queued cwd (used by the zsh hook)
 `
 
 func main() {
@@ -32,6 +33,8 @@ func main() {
 		err = runCheckin()
 	case "resume":
 		err = runResume(os.Args[2:])
+	case "next-target":
+		err = runNextTarget()
 	case "install-agent":
 		err = runInstallAgent(os.Args[2:])
 	case "uninstall-agent":
