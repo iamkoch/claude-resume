@@ -96,10 +96,10 @@ func TestStateDirRespectsXDG(t *testing.T) {
 
 func TestShellSingleQuote(t *testing.T) {
 	cases := map[string]string{
-		"/tmp/a":         `'/tmp/a'`,
-		"/tmp/it's":      `'/tmp/it'\''s'`,
-		"/tmp/no quote":  `'/tmp/no quote'`,
-		"":               `''`,
+		"/tmp/a":        `'/tmp/a'`,
+		"/tmp/it's":     `'/tmp/it'\''s'`,
+		"/tmp/no quote": `'/tmp/no quote'`,
+		"":              `''`,
 	}
 	for in, want := range cases {
 		if got := shellSingleQuote(in); got != want {
@@ -110,10 +110,10 @@ func TestShellSingleQuote(t *testing.T) {
 
 func TestAppleScriptString(t *testing.T) {
 	cases := map[string]string{
-		`plain`:          `"plain"`,
-		`with "quote"`:   `"with \"quote\""`,
-		`back\slash`:     `"back\\slash"`,
-		`both "x" \y`:    `"both \"x\" \\y"`,
+		`plain`:        `"plain"`,
+		`with "quote"`: `"with \"quote\""`,
+		`back\slash`:   `"back\\slash"`,
+		`both "x" \y`:  `"both \"x\" \\y"`,
 	}
 	for in, want := range cases {
 		if got := appleScriptString(in); got != want {

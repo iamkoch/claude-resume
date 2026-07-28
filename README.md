@@ -45,6 +45,39 @@ claude-resume load
 
 `load` writes the cwds to `queue.txt`, then drives Ghostty via AppleScript: for each cwd it activates Ghostty, sends **Cmd+T** (new tab in the frontmost window), and types `cd '<path>'` + Return. The `chpwd` zsh hook fires when the shell reaches the target directory, sees `$PWD` in the queue, removes that line, and `exec`s `claude --continue`.
 
+## Automatic check-ins
+
+If you forget to run `save`, let a timer snapshot your sessions for you.
+
+```sh
+# Snapshot the current set of live sessions — but only if it changed
+# since the last snapshot. Safe to run on a timer.
+claude-resume checkin
+
+# Install a launchd timer that runs `checkin` every 15 minutes (default):
+claude-resume install-agent
+claude-resume install-agent 30m   # or any duration >= 1m
+
+# Stop it:
+claude-resume uninstall-agent
+```
+
+`checkin` gathers the live session cwds exactly like `save`, compares the **set** of directories to the most recent snapshot, and writes a new timestamped snapshot only when it differs. Empty sets (no live sessions) are never snapshotted, and the newest 100 snapshots are kept.
+
+`install-agent` writes a LaunchAgent to `~/Library/LaunchAgents/com.iamkoch.claude-resume.plist` and loads it with `launchctl`. It runs `claude-resume checkin` on the interval (and once at load), logging to `$XDG_STATE_HOME/claude-resume/checkin.log`. Because it's a `launchd` agent, it survives reboots and runs even when no terminal is open.
+
+## Browsing and restoring snapshots
+
+```sh
+# List snapshots (newest first) and pick one to restore:
+claude-resume resume
+
+# Restore a specific one without the prompt (1 = newest):
+claude-resume resume 2
+```
+
+`resume` shows each snapshot's time, directory count, and what changed versus the previous snapshot (`+added -removed`, by directory basename). Picking one restores it exactly like `load` — writing `queue.txt` and opening a Ghostty tab per cwd. `save` and `load` are unchanged, so the original one-shot workflow still works.
+
 **Accessibility permission:** the first run of `load` will prompt macOS to allow keystroke injection. Grant it to whichever process is running `claude-resume` (usually Ghostty or your terminal).
 
 ## Requirements
@@ -55,5 +88,8 @@ claude-resume load
 
 ## Files
 
-- `$XDG_STATE_HOME/claude-resume/sessions.txt` — saved cwds
+- `$XDG_STATE_HOME/claude-resume/sessions.txt` — saved cwds (from `save`)
 - `$XDG_STATE_HOME/claude-resume/queue.txt` — pending autostart queue (consumed by the hook)
+- `$XDG_STATE_HOME/claude-resume/snapshots/snap-<timestamp>.txt` — check-in history (browsed by `resume`)
+- `$XDG_STATE_HOME/claude-resume/checkin.log` — launchd agent output
+- `~/Library/LaunchAgents/com.iamkoch.claude-resume.plist` — the timer (from `install-agent`)

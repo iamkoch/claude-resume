@@ -25,7 +25,12 @@ func runLoad() error {
 		fmt.Printf("no saved sessions in %s\n", src)
 		return nil
 	}
+	return restore(cwds)
+}
 
+// restore queues the given cwds for the zsh autostart hook and opens a
+// Ghostty tab for each, cd-ing into the directory.
+func restore(cwds []string) error {
 	if _, err := ensureStateDir(); err != nil {
 		return err
 	}
